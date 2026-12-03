@@ -21,6 +21,7 @@ from helpdesk.helpdesk.doctype.hd_article.hd_article import (
     MAX_PINNED_ARTICLES,
     PRIVATE,
     can_view_article,
+    get_article_scope_filters,
     get_voter,
     make_article_filters,
     throw_pin_limit,
@@ -631,7 +632,10 @@ def _get_article_name(path_name: str) -> str:
 def _get_viewable_article(name: str, fields: list[str] | None = None) -> frappe._dict:
     validate_public_access()
     article = frappe.db.get_value(
-        "HD Article", name, ["status", "visibility", *(fields or [])], as_dict=True
+        "HD Article",
+        {"name": name, **get_article_scope_filters(frappe.session.user)},
+        ["status", "visibility", *(fields or [])],
+        as_dict=True,
     )
     if not article or not can_view_article(frappe.session.user, article):
         frappe.throw(_("Article not found"), frappe.DoesNotExistError)

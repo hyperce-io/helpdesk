@@ -209,9 +209,19 @@ def can_view_article(user: str, article) -> bool:
     )
 
 
+def get_article_scope_filters(user: str) -> dict:
+    """Filters from installed apps' `helpdesk_article_filters` hook, each a dotted path called
+    with the user that returns HD Article filters: for a site serving several businesses,
+    which articles the user may read at all, agents included."""
+    filters = {}
+    for method in frappe.get_hooks("helpdesk_article_filters"):
+        filters.update(frappe.get_attr(method)(user) or {})
+    return filters
+
+
 def make_article_filters(user: str | None = None, **extra) -> dict:
     user = user or frappe.session.user
-    filters = {"status": "Published", **extra}
+    filters = {"status": "Published", **get_article_scope_filters(user), **extra}
     if not is_agent(user):
         filters["visibility"] = ["in", get_readable_visibilities(user)]
     return filters
