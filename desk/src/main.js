@@ -79,6 +79,16 @@ for (const c in globalComponents) {
 
 app.config.globalProperties.$dialog = createDialog;
 
+// `theme_css` comes from an installed app's `helpdesk_boot` hook (helpdesk/www/helpdesk/index.py).
+// Appended last in <head>, after the bundle's stylesheets, so its overrides win.
+function applyThemeCss() {
+  if (!window.theme_css) return;
+  const style = document.createElement("style");
+  style.id = "helpdesk-theme-css";
+  style.textContent = window.theme_css;
+  document.head.appendChild(style);
+}
+
 let socket;
 if (import.meta.env.DEV) {
   frappeRequest({
@@ -89,11 +99,13 @@ if (import.meta.env.DEV) {
     }
     if (window.dir) document.documentElement.dir = window.dir;
     if (window.lang) document.documentElement.lang = window.lang;
+    applyThemeCss();
     socket = initSocket();
     app.config.globalProperties.$socket = socket;
     app.mount("#app");
   });
 } else {
+  applyThemeCss();
   socket = initSocket();
   app.config.globalProperties.$socket = socket;
   app.mount("#app");

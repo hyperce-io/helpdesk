@@ -675,6 +675,8 @@ declare global {
     site_name: string;
     setup_complete: boolean;
     setup_pending: boolean;
+    theme_css?: string;
+    brand_overrides?: { name?: string; logo?: string; favicon?: string };
   }
 }
 

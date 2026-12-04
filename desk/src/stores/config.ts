@@ -11,9 +11,12 @@ export const useConfigStore = defineStore("config", () => {
   });
 
   const config = computed(() => configResource.data || {});
-  const brandName = computed(() => config.value.brand_name);
-  const brandLogo = computed(() => config.value.brand_logo);
-  const favicon = computed(() => config.value.favicon);
+  // `brand_overrides` comes from an installed app's `helpdesk_boot` hook, for branding that
+  // differs per user (e.g. per organization); anything it leaves out falls back to HD Settings.
+  const brandOverrides = window.brand_overrides || {};
+  const brandName = computed(() => brandOverrides.name || config.value.brand_name);
+  const brandLogo = computed(() => brandOverrides.logo || config.value.brand_logo);
+  const favicon = computed(() => brandOverrides.favicon || config.value.favicon);
 
   const teamRestrictionApplied = computed(
     () => !!parseInt(config.value.restrict_tickets_by_agent_group)

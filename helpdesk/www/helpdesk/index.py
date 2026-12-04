@@ -1,3 +1,5 @@
+from contextlib import suppress
+
 import frappe
 from frappe import _
 from frappe.integrations.frappe_providers.frappecloud_billing import is_fc_site
@@ -53,7 +55,7 @@ def get_context_for_dev():
 
 
 def get_boot():
-    return frappe._dict(
+    boot = frappe._dict(
         {
             "default_route": get_default_route(),
             "customer_home_page": get_customer_home_page(),
@@ -79,6 +81,23 @@ def get_boot():
             "cloud_settings": frappe_cloud.get_boot_context(),
         }
     )
+    boot.update(get_boot_extensions(boot))
+    return boot
+
+
+def get_boot_extensions(boot: dict) -> dict:
+    """Extra boot keys from installed apps, through the `helpdesk_boot` hook: a list of
+    dotted paths, each called with no arguments and returning a dict (e.g. `theme_css`,
+    `brand_overrides`). A key Helpdesk already sets is never replaced, and a failing hook
+    is logged and skipped, so the page always loads."""
+    extensions = {}
+    for method in frappe.get_hooks("helpdesk_boot"):
+        try:
+            extensions.update(frappe.get_attr(method)() or {})
+        except Exception:
+            with suppress(Exception):
+                frappe.log_error(title=f"helpdesk_boot hook failed: {method}")
+    return {key: value for key, value in extensions.items() if key not in boot}
 
 
 def get_default_route():
