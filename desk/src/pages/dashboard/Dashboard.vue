@@ -172,6 +172,27 @@
             />
           </template>
         </div>
+
+        <!-- Complaint Charts: only when an installed app supplies them -->
+        <template v-if="complaintData.data?.length">
+          <div class="text-lg-medium text-ink-gray-9 mt-6 px-1">
+            {{ __("Complaints") }}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mt-4 px-1">
+            <template v-for="(chart, index) in complaintData.data" :key="index">
+              <ChartCard v-if="!isChartEmpty(chart)" class="h-80">
+                <component :is="getChartType(chart)" />
+              </ChartCard>
+              <SkeletonLoader
+                v-else
+                :variants="['bar-chart', 'empty-state']"
+                :bar-chart-count="1"
+                :has-applied-filter="hasAppliedFilter"
+                :empty-states="chartEmptyState(chart)"
+              />
+            </template>
+          </div>
+        </template>
       </div>
 
       <!-- Skeleton Loading State -->
@@ -429,6 +450,14 @@ const tagData = createResource({
   }),
 });
 
+const complaintData = createResource({
+  url: "helpdesk.api.dashboard.get_dashboard_data",
+  makeParams: () => ({
+    dashboard_type: "complaints",
+    filters: parseFilters(filters),
+  }),
+});
+
 const agentFilter = ref(null);
 const teamMembers = createResource({
   url: "helpdesk.helpdesk.doctype.hd_team.hd_team.get_team_members",
@@ -612,6 +641,7 @@ watch(
     numberCards.reload();
     masterData.reload();
     trendData.reload();
+    complaintData.reload();
     if (isManager) tagData.reload();
   },
   { deep: true }
@@ -626,6 +656,7 @@ onMounted(() => {
   numberCards.reload();
   masterData.reload();
   trendData.reload();
+  complaintData.reload();
   if (isManager) tagData.reload();
 });
 
