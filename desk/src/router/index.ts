@@ -125,6 +125,10 @@ const portalRoutes = [
     name: "Dashboard",
     component: () => import("@/pages/dashboard/Dashboard.vue"),
   },
+  // Shown when an installed app provides social sentiment (its `helpdesk_boot` hook sets window.social_sentiment).
+  ...(window.social_sentiment
+    ? [{ path: "/sentiment", name: "Sentiment", component: () => import("@/pages/sentiment/Sentiment.vue") }]
+    : []),
   {
     path: "/call-logs",
     name: "CallLogs",
@@ -144,6 +148,11 @@ const routes = [
     path: "/setup",
     name: "Setup",
     component: () => import("@/pages/setup/Setup.vue"),
+  },
+  {
+    path: "/not-authorized",
+    name: "Not Authorized",
+    component: () => import("@/pages/NotAuthorized.vue"),
   },
   {
     path: "/",
@@ -173,6 +182,12 @@ router.beforeEach(async (to, _, next) => {
     window.location.href =
       LOGIN_PAGE +
       (redirectURL ? `?redirect-to=/helpdesk${redirectURL}` : "/helpdesk");
+  } else if (!authStore.hasDeskAccess && window.not_authorized) {
+    // an installed app's `helpdesk_boot` hook marks staff without Helpdesk access: no customer portal for them
+    if (to.name === "Not Authorized") next();
+    else next({ name: "Not Authorized" });
+  } else if (to.name === "Not Authorized") {
+    next({ name: "Home" });
   } else if (to.name === "TicketAgent" && !authStore.isAgent) {
     window.location.replace(
       CUSTOMER_PORTAL_ROOT + ROUTES.ticket(to.params.ticketId as string)

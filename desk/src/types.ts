@@ -678,6 +678,8 @@ declare global {
     theme_css?: string;
     brand_overrides?: { name?: string; logo?: string; favicon?: string };
     customer_timeline?: { get: string; add_note: string };
+    social_sentiment?: { doctype: string };
+    not_authorized?: boolean;
   }
 }
 
