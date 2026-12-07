@@ -47,7 +47,7 @@
     v-model="showHelpModal"
     v-model:articles="articles"
     appName="helpdesk"
-    title="Frappe Helpdesk"
+    :title="appTitle"
     :logo="logo"
     docsLink="https://docs.frappe.io/helpdesk"
     :afterSkip="(step: string) => capture('onboarding_step_skipped_' + step)"
@@ -86,6 +86,7 @@ import {
   showEmailBox,
 } from "@/pages/ticket/modalStates";
 import { useAuthStore } from "@/stores/auth";
+import { useConfigStore } from "@/stores/config";
 import { capture } from "@/telemetry";
 import { CUSTOMER_PORTAL_ROOT } from "@/utils";
 import { call, SidebarItem, toast } from "frappe-ui";
@@ -189,12 +190,12 @@ const profileSettings = computed(() => [
   },
 ]);
 
-const logo = h(
-  HDLogo,
-  {
-    class: "h-12 w-12",
-  },
-  null
+const configStore = useConfigStore();
+const appTitle = computed(() => configStore.brandName || "Frappe Helpdesk");
+const logo = computed(() =>
+  configStore.brandLogo
+    ? h("img", { src: configStore.brandLogo, class: "h-12 w-12 object-contain" })
+    : h(HDLogo, { class: "h-12 w-12" }, null)
 );
 
 const showOnboardingBanner = computed(() => {
@@ -402,7 +403,7 @@ const articles = ref([
     ],
   },
   {
-    title: __("Frappe Helpdesk Mobile"),
+    title: __("{0} Mobile", [appTitle.value]),
     opened: false,
     subArticles: [
       { name: "pwa-installation", title: __("Mobile App Installation") },

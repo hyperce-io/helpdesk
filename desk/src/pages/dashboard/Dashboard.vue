@@ -173,13 +173,13 @@
           </template>
         </div>
 
-        <!-- Complaint Charts: only when an installed app supplies them -->
-        <template v-if="complaintData.data?.length">
+        <!-- Extra sections: only when an installed app supplies them -->
+        <template v-for="section in sectionData.data || []" :key="section.title">
           <div class="text-lg-medium text-ink-gray-9 mt-6 px-1">
-            {{ __("Complaints") }}
+            {{ section.title }}
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mt-4 px-1">
-            <template v-for="(chart, index) in complaintData.data" :key="index">
+            <template v-for="(chart, index) in section.charts" :key="index">
               <ChartCard v-if="!isChartEmpty(chart)" class="h-80">
                 <component :is="getChartType(chart)" />
               </ChartCard>
@@ -450,10 +450,10 @@ const tagData = createResource({
   }),
 });
 
-const complaintData = createResource({
+const sectionData = createResource({
   url: "helpdesk.api.dashboard.get_dashboard_data",
   makeParams: () => ({
-    dashboard_type: "complaints",
+    dashboard_type: "sections",
     filters: parseFilters(filters),
   }),
 });
@@ -641,7 +641,7 @@ watch(
     numberCards.reload();
     masterData.reload();
     trendData.reload();
-    complaintData.reload();
+    sectionData.reload();
     if (isManager) tagData.reload();
   },
   { deep: true }
@@ -656,7 +656,7 @@ onMounted(() => {
   numberCards.reload();
   masterData.reload();
   trendData.reload();
-  complaintData.reload();
+  sectionData.reload();
   if (isManager) tagData.reload();
 });
 

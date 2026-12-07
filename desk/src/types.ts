@@ -677,6 +677,7 @@ declare global {
     setup_pending: boolean;
     theme_css?: string;
     brand_overrides?: { name?: string; logo?: string; favicon?: string };
+    customer_timeline?: { get: string; add_note: string };
   }
 }
 
