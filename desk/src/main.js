@@ -89,6 +89,25 @@ function applyThemeCss() {
   document.head.appendChild(style);
 }
 
+// An installed app's brand name (`brand_overrides`) on every browser tab title and the home screen app name.
+function applyBrandTitle() {
+  const brandName = window.brand_overrides?.name;
+  if (!brandName) return;
+  document
+    .querySelector('meta[name="apple-mobile-web-app-title"]')
+    ?.setAttribute("content", brandName);
+  const suffix = ` · ${brandName}`;
+  const addBrand = () => {
+    if (document.title !== brandName && !document.title.endsWith(suffix)) {
+      document.title = document.title ? `${document.title}${suffix}` : brandName;
+    }
+  };
+  document.title = brandName;
+  new MutationObserver(addBrand).observe(document.querySelector("title"), {
+    childList: true,
+  });
+}
+
 let socket;
 if (import.meta.env.DEV) {
   frappeRequest({
@@ -100,12 +119,14 @@ if (import.meta.env.DEV) {
     if (window.dir) document.documentElement.dir = window.dir;
     if (window.lang) document.documentElement.lang = window.lang;
     applyThemeCss();
+    applyBrandTitle();
     socket = initSocket();
     app.config.globalProperties.$socket = socket;
     app.mount("#app");
   });
 } else {
   applyThemeCss();
+  applyBrandTitle();
   socket = initSocket();
   app.config.globalProperties.$socket = socket;
   app.mount("#app");

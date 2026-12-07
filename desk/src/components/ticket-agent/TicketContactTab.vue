@@ -121,13 +121,22 @@
         </Section>
       </div>
     </template>
+
+    <CustomerTimeline
+      v-if="hasTimeline && currentTicket?.name"
+      :ticket-id="currentTicket.name"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { useTelephonyStore } from "@/stores/telephony";
 import { useTicketStatusStore } from "@/stores/ticketStatus";
-import { RecentSimilarTicketsSymbol, TicketContactSymbol } from "@/types";
+import {
+  RecentSimilarTicketsSymbol,
+  TicketContactSymbol,
+  TicketSymbol,
+} from "@/types";
 import { copyToClipboard } from "@/utils";
 import dayjs from "dayjs";
 import { Avatar, Tooltip } from "frappe-ui";
@@ -137,11 +146,14 @@ import { CopyIcon } from "../icons";
 import EmailIcon from "../icons/EmailIcon.vue";
 import PhoneIcon from "../icons/PhoneIcon.vue";
 import Section from "../Section.vue";
+import CustomerTimeline from "./CustomerTimeline.vue";
 const telephonyStore = useTelephonyStore();
 const { isCallingEnabled } = storeToRefs(telephonyStore);
 
 const contact = inject(TicketContactSymbol);
 const recentSimilarTickets = inject(RecentSimilarTicketsSymbol);
+const currentTicket = inject(TicketSymbol);
+const hasTimeline = Boolean(window.customer_timeline);
 const dateFormat = window.date_format;
 
 const { getStatus, colorMap } = useTicketStatusStore();
