@@ -172,7 +172,8 @@ export const router = createRouter({
 
 router.beforeEach(async (to, _, next) => {
   const authStore = useAuthStore();
-  if (authStore.isLoggedIn) {
+  // Refused people skip loading the agent's data, which the server refuses them too.
+  if (authStore.isLoggedIn && !window.not_authorized) {
     await authStore.init();
   }
 
@@ -182,7 +183,7 @@ router.beforeEach(async (to, _, next) => {
     window.location.href =
       LOGIN_PAGE +
       (redirectURL ? `?redirect-to=/helpdesk${redirectURL}` : "/helpdesk");
-  } else if (!authStore.hasDeskAccess && window.not_authorized) {
+  } else if (window.not_authorized) {
     // an installed app's `helpdesk_boot` hook marks staff without Helpdesk access: no customer portal for them
     if (to.name === "Not Authorized") next();
     else next({ name: "Not Authorized" });
@@ -202,7 +203,7 @@ router.beforeEach(async (to, _, next) => {
 });
 
 router.afterEach(async (to) => {
-  if (to.name === "Setup") return;
+  if (to.name === "Setup" || to.name === "Not Authorized") return;
   const { users } = useUserStore();
   if (!users?.fetched) {
     await users.fetch();

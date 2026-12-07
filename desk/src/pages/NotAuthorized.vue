@@ -7,12 +7,12 @@
         {{ __("Not authorized") }}
       </h1>
       <p class="text-sm text-ink-gray-6">
-        {{ __("You don't have access to Helpdesk as {0}.", [authStore.userId]) }}
+        {{ __("You don't have access to Helpdesk as {0}.", [sessionUser]) }}
       </p>
       <div class="mt-5 flex justify-center">
         <Button
           variant="solid"
-          :label="__('Sign out')"
+          :label="__('Sign in as someone else')"
           @click="authStore.logout()"
         />
       </div>
@@ -26,4 +26,5 @@ import { __ } from "@/translation";
 import { Button } from "frappe-ui";
 
 const authStore = useAuthStore();
+const sessionUser = window.session_user;
 </script>
