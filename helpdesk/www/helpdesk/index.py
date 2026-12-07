@@ -17,8 +17,8 @@ no_cache = 1
 
 def get_context(context):
     frappe.db.commit()  # nosemgrep
-    redirect_customer_home()
     context.boot = get_boot()
+    redirect_customer_home(context.boot)
 
     # telemetry
     if frappe.session.user != "Guest":
@@ -26,14 +26,17 @@ def get_context(context):
     return context
 
 
-def redirect_customer_home():
+def redirect_customer_home(boot):
     """Customer roles keep `/helpdesk` as their home, so a user who is also an
-    agent lands on the desk. Everyone else goes on to the portal from here."""
+    agent lands on the desk. Everyone else goes on to the portal from here, unless
+    an installed app's `helpdesk_boot` hook sets `not_authorized`: the desk then
+    shows its Not authorized page instead."""
     # as `has_desk_access` in api/auth.py
     if (
         frappe.session.user == "Guest"
         or is_agent()
         or "System Manager" in frappe.get_roles()
+        or boot.get("not_authorized")
     ):
         return
     # Deep links stay with the desk router, which sends customers to the same page on the portal

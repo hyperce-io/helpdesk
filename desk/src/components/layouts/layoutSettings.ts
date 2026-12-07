@@ -6,6 +6,7 @@ import LucideLayoutDashboard from "~icons/lucide/layout-dashboard";
 import { OrganizationsIcon } from "../icons";
 import PhoneIcon from "../icons/PhoneIcon.vue";
 import LucideHome from "~icons/lucide/home";
+import LucideSmile from "~icons/lucide/smile";
 import { __ } from "@/translation";
 
 /**
@@ -50,4 +51,5 @@ export const agentPortalSidebarOptions = [
     icon: PhoneIcon,
     to: "CallLogs",
   },
+  ...(window.social_sentiment ? [{ label: __("Sentiment"), icon: LucideSmile, to: "Sentiment" }] : []),
 ];
