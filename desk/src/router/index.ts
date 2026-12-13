@@ -189,6 +189,8 @@ router.beforeEach(async (to, _, next) => {
     else next({ name: "Not Authorized" });
   } else if (to.name === "Not Authorized") {
     next({ name: "Home" });
+  } else if (window.contacts_hidden && (to.name === "ContactList" || to.name === "Contact")) {
+    next({ name: "Home" });
   } else if (to.name === "TicketAgent" && !authStore.isAgent) {
     window.location.replace(
       CUSTOMER_PORTAL_ROOT + ROUTES.ticket(to.params.ticketId as string)

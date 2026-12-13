@@ -41,11 +41,7 @@ export const agentPortalSidebarOptions = [
     icon: OrganizationsIcon,
     to: "CustomerList",
   },
-  {
-    label: __("Contacts"),
-    icon: LucideUsers,
-    to: "ContactList",
-  },
+  ...(window.contacts_hidden ? [] : [{ label: __("Contacts"), icon: LucideUsers, to: "ContactList" }]),
   {
     label: __("Call Logs"),
     icon: PhoneIcon,

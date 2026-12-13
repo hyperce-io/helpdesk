@@ -680,6 +680,7 @@ declare global {
     customer_timeline?: { get: string; add_note: string };
     social_sentiment?: { doctype: string };
     not_authorized?: boolean;
+    contacts_hidden?: boolean;
   }
 }
 
